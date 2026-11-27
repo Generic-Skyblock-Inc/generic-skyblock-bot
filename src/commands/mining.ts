@@ -2,7 +2,8 @@ import { emoji } from "../lib/emoji.js";
 import { playerCommand } from "../lib/command.js";
 import type { Ctx } from "../lib/context.js";
 import { baseEmbed } from "../lib/embed.js";
-import { commas, relTime, short, titleCase } from "../lib/format.js";
+import { levelWithProgress } from "../lib/leveling.js";
+import { commas, pct, relTime, short, titleCase } from "../lib/format.js";
 import {
   CRYSTAL_EMOJI,
   perkFields,
@@ -28,7 +29,10 @@ function hotmView(ctx: Ctx) {
   const commissions = Number(ctx.account.player?.achievements?.skyblock_hard_working_miner) || 0;
   const ores = Number(ctx.member.player_stats?.pets?.milestone?.ores_mined) || 0;
   lines.push(
-    `${emoji("hotm", "🏔️")} HOTM Level: **${t.level.level}** (\`${short(t.level.xp, 3)}\`)`,
+    `${emoji("hotm", "🏔️")} HOTM Level: **${t.level.maxed ? t.level.level : levelWithProgress(t.level).toFixed(2)}** (\`${short(t.level.xp, 3)}\`)`,
+    ...(t.level.maxed ? [] : [
+      `Progress to HOTM ${t.level.level + 1}: **${commas(t.level.xpCurrent)} / ${commas(t.level.xpForNext)} XP** (${pct(t.level.progress)}) — **${commas(t.level.xpForNext - t.level.xpCurrent)} XP left**`,
+    ]),
     powderLine(emoji("mithril_powder", "🌿"), "Mithril Powder", powder(ctx, "mithril")),
     powderLine(emoji("gemstone_powder", "💗"), "Gemstone Powder", powder(ctx, "gemstone")),
     powderLine(emoji("glacite_powder", "🧊"), "Glacite Powder", powder(ctx, "glacite")),
