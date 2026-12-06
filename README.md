@@ -24,3 +24,10 @@ npm start
 ## For AI
 - `npm run preview -- <command|all> <name> [profile|-] [view]` renders commands against live data without Discord and writes a Discord-style HTML preview to `preview/`. It flags embed limit problems with `!!`.
 - `npm run typecheck`
+
+## Repos
+
+* [generic-skyblock-mod](https://github.com/Generic-Skyblock-Inc/generic-skyblock-mod) - minecraft fabric mod for 26.2 and 26.3
+* [generic-skyblock-loader](https://github.com/Generic-Skyblock-Inc/generic-skyblock-loader) - preboot auto update loader jar
+* [generic-skyblock-web](https://github.com/Generic-Skyblock-Inc/generic-skyblock-web) - website and api ([genericskyblockmod.com](https://genericskyblockmod.com))
+* [generic-skyblock-bot](https://github.com/Generic-Skyblock-Inc/generic-skyblock-bot) - discord skyblock stats bot
