@@ -478,3 +478,8 @@ test("command shortcuts become gsm shortcuts", () => {
   assert.deepEqual(result.setups.shortcuts, { dh: "warp dungeon_hub", f7: "joininstance CATACOMBS_FLOOR_SEVEN" });
   assert.deepEqual(result.setupSummary.find((summary) => summary.id === "shortcuts"), { id: "shortcuts", kept: 2, dropped: 0 });
 });
+
+test("noamm: class colors is always on in gsm and is not listed as unmatched", () => {
+  const result = convertConfig(current([on("Class Colors"), on("Cosmetics")]));
+  assert.deepEqual(result.unmapped.map((u) => u.path), ["cosmetics"]);
+});

@@ -789,7 +789,6 @@ function inventoryButtons(data: unknown, context: Context): PortableInventoryBut
 export const nofrills: Source = {
   id: "nofrills",
   label: "NoFrills",
-  where: "config/NoFrills/Configuration.json",
   read({ path, json }) {
     if (!isObject(json)) return undefined;
     const features = Object.entries(json);

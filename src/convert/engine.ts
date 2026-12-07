@@ -66,7 +66,6 @@ export type Rule = {
 export type Source = {
   id: SourceId;
   label: string;
-  where: string;
   read(file: SourceFile): Reading | undefined;
   rules: Rule[];
   portable?(values: SourceValues, context: Context): PortableData;

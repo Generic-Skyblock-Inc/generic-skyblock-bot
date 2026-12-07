@@ -2,7 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { gunzipSync } from "node:zlib";
 import { convertRemoteFiles } from "./remote.js";
-import { buildReply, helpText, type Reply } from "./reply.js";
+import { mainFile } from "./guide.js";
+import { buildReply, type Reply } from "./reply.js";
 import { convertUploads } from "./run.js";
 import { DEFAULT_WINDOW } from "./screen.js";
 import { sources } from "./sources/index.js";
@@ -55,7 +56,8 @@ test("nothing recognised lists where the files are", async () => {
   assert.match(reply.content, /a\.json\*\*: skipped, couldn't tell/);
   assert.match(reply.content, /Nothing to convert/);
   assert.equal(reply.files.length, 0);
-  for (const source of sources) assert.ok(reply.content.includes(source.where), source.id);
+  for (const source of sources) assert.ok(reply.content.includes(mainFile(source.id)), source.id);
+  assert.match(reply.content, /`\/convert` with no file/);
 });
 
 test("carried over setups and the assumed window are mentioned", async () => {
@@ -66,7 +68,7 @@ test("carried over setups and the assumed window are mentioned", async () => {
   outcome.result!.screenUsed = true;
   const reply = buildReply(outcome, { width: 2560, height: 1440, guiScale: 3 });
   withinDiscordLimits(reply);
-  assert.match(reply.content, /1 shortcuts, 1 hotkeys/);
+  assert.match(reply.content, /1 shortcut, 1 hotkey\./);
   assert.match(reply.content, /2560x1440 at gui scale 3/);
 });
 
@@ -76,7 +78,7 @@ test("files that cannot be fetched are reported and the rest still converts", as
     { name: "gone.json", size: 10, url: "missing" },
     { name: "giant.zip", size: 50_000_000, url: "ok" },
   ];
-  const reply = await convertRemoteFiles(files, DEFAULT_WINDOW, async (file) => {
+  const reply = await convertRemoteFiles(files, DEFAULT_WINDOW, {}, async (file) => {
     if (file.url === "missing") throw new Error("http 404");
     return bytes([{ name: "Dungeon Map", enabled: false, settings: {} }]);
   });
@@ -86,9 +88,33 @@ test("files that cannot be fetched are reported and the rest still converts", as
   assert.match(reply.content, /GSM1:/);
 });
 
-test("help names every mod and stays inside one message", () => {
-  const help = helpText();
-  assert.ok(help.length <= 2000, String(help.length));
-  assert.ok(!FANCY.test(help));
-  for (const source of sources) assert.ok(help.includes(source.label), source.id);
+test("the steps match where the share code ended up", async () => {
+  const outcome = await convertUploads([{ name: "odin-config.json", bytes: bytes([{ name: "Dungeon Map", enabled: true, settings: {} }]) }]);
+  const inline = buildReply(outcome, DEFAULT_WINDOW);
+  assert.match(inline.embeds[0].description, /1\. Copy the share code above/);
+  assert.match(inline.embeds[0].description, /`\/gsm config paste`/);
+  assert.match(inline.embeds[0].description, /`\/gsm config undo`/);
+  const inFile = buildReply({ ...outcome, shareCode: "GSM1:" + "A".repeat(3000) }, DEFAULT_WINDOW);
+  assert.match(inFile.embeds[0].description, /1\. Open `gsm-share-code\.txt`/);
+  withinDiscordLimits(inFile);
+});
+
+test("files the guide lists but the upload lacked are pointed out", async () => {
+  const outcome = await convertUploads([{ name: "skyblocker.json", bytes: bytes({ version: 12, uiAndVisuals: {}, dungeons: {} }) }]);
+  const reply = buildReply(outcome, DEFAULT_WINDOW);
+  withinDiscordLimits(reply);
+  const field = reply.embeds[0].fields.find((f) => f.name === "Not in Your Upload")!;
+  assert.match(field.value, /\*\*Skyblocker\*\*: `hud_widgets\.json` \(HUD positions\), `shortcuts\.json`/);
+  assert.ok(!field.value.includes("`skyblocker.json`"));
+
+  const complete = await convertUploads([{ name: "odin-config.json", bytes: bytes([{ name: "Dungeon Map", enabled: true, settings: {} }]) }]);
+  assert.equal(buildReply(complete, DEFAULT_WINDOW).embeds[0].fields.find((f) => f.name === "Not in Your Upload"), undefined);
+});
+
+test("a window that cannot be read is said so and the default is used", async () => {
+  const outcome = await convertUploads([{ name: "odin-config.json", bytes: bytes([{ name: "Dungeon Map", enabled: true, settings: {} }]) }]);
+  const reply = buildReply(outcome, DEFAULT_WINDOW, { unreadableWindow: "big `screen`" });
+  withinDiscordLimits(reply);
+  assert.match(reply.content, /Couldn't read the window size `big 'screen'`/);
+  assert.match(reply.content, /Used 1920x1080 with GUI scale 2/);
 });

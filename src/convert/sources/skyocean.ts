@@ -302,7 +302,6 @@ function readStorage(path: string, json: Record<string, unknown>): Reading {
 export const skyocean: Source = {
   id: "skyocean",
   label: "SkyOcean",
-  where: "config/skyocean/config.jsonc and config/skyocean/data/hotkeys.json",
   read({ path, json }) {
     if (!isObject(json)) return undefined;
     if (STORAGE_VERSION in json && STORAGE_DATA in json) return readStorage(path, json);

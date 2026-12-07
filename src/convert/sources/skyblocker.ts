@@ -34,6 +34,39 @@ const whenAllAgree = (...paths: string[]): Convert => (_, src) => {
   return found.length === paths.length && found.every((v) => v === found[0]) ? found[0] : SKIP;
 };
 
+const KILL_MESSAGES = ["dungeons.mimicMessage.sendMimicMessage", "dungeons.princeMessage.sendPrinceMessage"];
+const FANCY_AUCTION_HOUSE = "uiAndVisuals.fancyAuctionHouse.enabled";
+const eventReminder = (event: string) => `eventNotifications.events.${event}.enabled`;
+const DARK_AUCTION_REMINDER = eventReminder("Dark Auction");
+const OTHER_EVENT_REMINDERS: [path: string, option: string][] = [
+  ["New Year Celebration", "New Year Celebration"],
+  ["Spooky Festival", "Spooky Festival"],
+  ["Season of Jerry", "Season of Jerry"],
+  ["Traveling Zoo", "Traveling Zoo"],
+  ["Cult of the Fallen Star", "Cult of the Fallen Star"],
+  ["Bonus Fishing Festival", "Fishing Festival"],
+  ["Bonus Mining Fiesta", "Mining Fiesta"],
+  ["Election Booth Opens", "Election Booth Opens"],
+  ["Mayor Election", "Election Booth Opens"],
+  ["Election Over!", "Election Over"],
+  ["Harvest Feast Begins", "Harvest Feast"],
+  ["Harvest Feast", "Harvest Feast"],
+  ["Hoppity's Hunt Begins", "Hoppity's Hunt"],
+  ["Hoppity's Hunt", "Hoppity's Hunt"],
+  ["Jerry's Workshop Opens", "Jerry's Workshop"],
+  ["Jerry's Workshop", "Jerry's Workshop"],
+  ["Mayor Jerry", "Mayor Jerry"],
+  ["Year of the Pig Begins", "Year of the Pig"],
+].map(([event, option]) => [eventReminder(event), option]);
+const RARE_DROP_EFFECTS: [path: string, option: string][] = [
+  ["general.specialEffects.rareDropEffects", "RNG Drops"],
+  ["general.specialEffects.rareDungeonDropEffects", "Dungeon Drops"],
+  ["general.specialEffects.rareDyeDropEffects", "Dyes"],
+  ["general.specialEffects.trophyDropEffects", "Trophy Fish"],
+];
+const reminderOn: Convert = (v, src) =>
+  typeof v === "boolean" ? v && src.get("eventNotifications.criterion") !== "NONE" : SKIP;
+
 const SKYBLOCKER_MAP_PIXELS = 128;
 const MILLIS_PER_TICK = 50;
 const GSM_MAP_PIXELS = 136;
@@ -389,6 +422,8 @@ const rules: Rule[] = [
   r("dungeons.secretWaypoints.enableWitherWaypoints", "secret_waypoints.essence"),
   r("dungeons.secretWaypoints.enableRedstoneKeyWaypoints", "secret_waypoints.redstone_keys"),
   r("dungeons.secretWaypoints.enableLeverWaypoints", "secret_waypoints.levers"),
+  r("dungeons.secretWaypoints.enableFairySoulWaypoints", "secret_waypoints.fairy_souls"),
+  r("dungeons.secretWaypoints.adaptiveBoxSize", "secret_waypoints.adaptive_box_size"),
   r("dungeons.secretWaypoints.waypointType", "secret_waypoints.filled", as.map({
     WAYPOINT: true, HIGHLIGHT: true, OUTLINED_WAYPOINT: true, OUTLINED_HIGHLIGHT: true, OUTLINE: false,
   })),
@@ -397,6 +432,8 @@ const rules: Rule[] = [
   r("dungeons.rareRoomAlert.enabled", "room_info.rare_room_alert"),
   r("dungeons.mimicMessage.sendMimicMessage", "mimic_detector"),
   r("dungeons.mimicMessage.sendMimicMessage", "mimic_detector.party_chat"),
+  r("dungeons.princeMessage.sendPrinceMessage", "mimic_detector"),
+  r("dungeons.princeMessage.sendPrinceMessage", "mimic_detector.party_chat", anyOn(...KILL_MESSAGES)),
   r("dungeons.batMessage.sendBatMessage", "mimic_detector.bat_alerts"),
   r("dungeons.doorHighlight.enableDoorHighlight", "dungeon_highlights.door_highlight"),
 
@@ -454,14 +491,23 @@ const rules: Rule[] = [
   r("general.quiverWarning.enableQuiverWarning", "quiver_hud.low_arrows_alert"),
   r("general.itemList.enableItemList", "item_list"),
   r("general.itemTooltip.enableNPCPrice", "item_value_tooltip.npc_sell_price"),
+  r("general.itemTooltip.enableMotesPrice", "item_value_tooltip.motes_price"),
   r("general.itemTooltip.enableAvgBIN", "item_value_tooltip.avg_bin"),
   r("general.itemTooltip.enableLowestBIN", "item_value_tooltip.lowest_bin"),
   r("general.itemTooltip.enableBazaarPrice", "item_value_tooltip.bazaar"),
   r("general.itemTooltip.enableObtainedDate", "item_value_tooltip.obtained_date"),
   r("general.itemTooltip.enableEstimatedItemValue", "item_value_tooltip.estimated_value"),
   r("general.itemTooltip.enableCraftingCost", "item_value_tooltip.craft_cost", notOff),
-  ...["enableNPCPrice", "enableAvgBIN", "enableLowestBIN", "enableBazaarPrice", "enableEstimatedItemValue"]
+  ...["enableNPCPrice", "enableMotesPrice", "enableAvgBIN", "enableLowestBIN", "enableBazaarPrice", "enableEstimatedItemValue"]
     .map((k) => r(`general.itemTooltip.${k}`, "item_value_tooltip")),
+  r("general.itemTooltip.enableGeorgePrice", "pet_extras"),
+  r("general.itemTooltip.enableGeorgePrice", "pet_extras.george_price"),
+  r("general.itemTooltip.enableStackingEnchantProgress", "tooltip_info"),
+  r("general.itemTooltip.enableStackingEnchantProgress", "tooltip_info.stacking_enchant_progress"),
+  r("general.itemTooltip.enableEvolvingItemProgress", "tooltip_info"),
+  r("general.itemTooltip.enableEvolvingItemProgress", "tooltip_info.evolving_item_progress"),
+  r("general.itemTooltip.enableExoticTooltip", "tooltip_info"),
+  r("general.itemTooltip.enableExoticTooltip", "tooltip_info.exotic_tooltip"),
   r("general.itemTooltip.dungeonQuality", "dungeon_item_helpers.quality_tooltip"),
   r("general.itemTooltip.enableMuseumInfo", "museum_overlay.donated_tooltip"),
   r("general.shortcuts.enableCommandShortcuts", "command_aliases",
@@ -470,11 +516,20 @@ const rules: Rule[] = [
     allOn("general.shortcuts.enableShortcuts", "general.shortcuts.enableKeyBindingShortcuts")),
   r("general.itemInfoDisplay.itemRarityBackgrounds", "item_rarity"),
   r("general.wikiLookup.enableWikiLookup", "wiki_lookup"),
+  ...RARE_DROP_EFFECTS.flatMap(([from]) => [
+    r(from, "rare_drop_popup", as.ifTrue(true)),
+    r(from, "rare_drop_popup.item_animation_kinds", pick(RARE_DROP_EFFECTS)),
+  ]),
+  r("general.specialEffects.displayItemName", "rare_drop_popup.item_animation_name"),
 
   r("uiAndVisuals.compactorDeletorPreview", "container_preview.compactors"),
   r("uiAndVisuals.fancyCraftingTable", "fancy_crafting_table"),
+  r("uiAndVisuals.hideStatusEffectOverlay", "no_render"),
   r("uiAndVisuals.hideStatusEffectOverlay", "no_render.status_effects"),
+  r("uiAndVisuals.hideEmptyTooltips", "no_render"),
   r("uiAndVisuals.hideEmptyTooltips", "no_render.empty_tooltips"),
+  r("crimsonIsle.extendNetherFog", "no_render"),
+  r("crimsonIsle.extendNetherFog", "no_render.nether_fog_darkening"),
   r("uiAndVisuals.chestValue.enableChestValue", "chest_value"),
   r("uiAndVisuals.itemCooldown.enableItemCooldowns", "item_cooldowns"),
   r("uiAndVisuals.museumOverlay", "museum_overlay"),
@@ -483,6 +538,8 @@ const rules: Rule[] = [
     typeof shown === "boolean" ? shown && src.get("uiAndVisuals.tabHud.showVanillaTabByDefault") !== true : SKIP),
   r("uiAndVisuals.tabHud.tabHudEnabled", "tab_hud.visibility", as.ifTrue("While holding Tab")),
   r("uiAndVisuals.fancyAuctionHouse.enabled", "fancy_auction_house"),
+  r("uiAndVisuals.fancyAuctionHouse.highlightCheapBIN", "market_overlay", undefined, [FANCY_AUCTION_HOUSE]),
+  r("uiAndVisuals.fancyAuctionHouse.highlightCheapBIN", "market_overlay.highlight_ah_deals", undefined, [FANCY_AUCTION_HOUSE]),
   r("uiAndVisuals.bars.enableBars", "status_bars"),
   r("uiAndVisuals.waypoints.enableWaypoints", "waypoints"),
   r("uiAndVisuals.waypoints.enableChatWaypoints", "waypoints.read_chat"),
@@ -509,6 +566,7 @@ const rules: Rule[] = [
   r("uiAndVisuals.searchOverlay.enableBazaar", "search_overlay.bazaar"),
   r("uiAndVisuals.searchOverlay.enableAuctionHouse", "search_overlay.auction_house"),
   r("uiAndVisuals.bazaarQuickQuantities.enabled", "bazaar_quick_quantities"),
+  r("uiAndVisuals.bazaarQuickQuantities.closeSignOnUse", "bazaar_quick_quantities.close_sign_on_use"),
   r("uiAndVisuals.inputCalculator.enabled", "input_calculator"),
   r("uiAndVisuals.inputCalculator.requiresEquals", "input_calculator.require_equals"),
   r("uiAndVisuals.inputCalculator.closeSignsWithEnter", "input_calculator.close_with_enter"),
@@ -560,6 +618,19 @@ const rules: Rule[] = [
   r("helpers.chocolateFactory.enableEggFinder", "hoppitys_hunt"),
   r("helpers.carnival.zombieShootoutHelper", "carnival.shootout_highlight"),
   r("helpers.bazaar.enableOrderTracker", "bazaar_order_tracker"),
+  r("helpers.bazaar.enableBazaarHelper", "market_overlay"),
+  r("helpers.bazaar.enableBazaarHelper", "market_overlay.highlight_orders"),
+  r("helpers.bazaar.enableBazaarMax", "bazaar_quick_quantities"),
+  r("helpers.bazaar.enableBazaarMax", "bazaar_quick_quantities.bazaar_max"),
+  r("helpers.bazaar.enableReorderHelper", "bazaar_quick_quantities"),
+  r("helpers.bazaar.enableReorderHelper", "bazaar_quick_quantities.reorder_helper"),
+  r(DARK_AUCTION_REMINDER, "skyblock_events", reminderOn),
+  r(DARK_AUCTION_REMINDER, "skyblock_events.dark_auction_alert"),
+  ...OTHER_EVENT_REMINDERS.flatMap(([from]) => [
+    r(from, "skyblock_events", reminderOn),
+    r(from, "skyblock_events.other_event_alerts", pick(OTHER_EVENT_REMINDERS)),
+  ]),
+  r("eventNotifications.reminderSound", "skyblock_events.alert_sound", (v) => (typeof v === "string" ? v !== "NONE" : SKIP)),
   r("helpers.greatSpookEvent.enableMathTeacherHelper", "spooky_festival"),
   r("helpers.centuryRaffle.enableRaffleTaskHighlight", "century_raffle.raffle_tasks"),
 
@@ -613,6 +684,7 @@ const rules: Rule[] = [
   r("farming.visitorHelper.enabled", "visitor_shopping_list"),
   r("farming.visitorHelper.showInGardenOnly", "visitor_shopping_list.outside_garden", as.not),
   r("farming.greenhouse.enabled", "greenhouse_helper"),
+  r("farming.greenhouse.showMutationSlot", "greenhouse_helper.mutation_spots"),
   r("foraging.enableTreeFelledNotification", "tree_progress.tree_felled_alert"),
   r("foraging.moongladeMarsh.solveForestTemplePuzzle", "galatea.forest_temple_solver"),
   r("foraging.moongladeMarsh.enableLushlilacHighlighter", "galatea.lushlilac_highlight"),
@@ -804,7 +876,6 @@ function storedWaypointGroups(groups: unknown): PortableWaypointGroup[] {
 export const skyblocker: Source = {
   id: "skyblocker",
   label: "Skyblocker",
-  where: "config/skyblocker.json and the config/skyblocker folder",
   read({ path, json }) {
     if (isObject(json) && ("uiAndVisuals" in json || ("helpers" in json && "quickNav" in json))) {
       return { values: withCurrentPaths(flattenObject(json)), version: String(json.version ?? "") };

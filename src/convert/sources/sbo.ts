@@ -222,7 +222,6 @@ function isStateFile(path: string, json: Record<string, unknown>): boolean {
 export const sbo: Source = {
   id: "sbo",
   label: "SBO",
-  where: "config/sbo/config.jsonc and config/sbo/overlayData.json",
   read({ path, json }) {
     if (!isObject(json)) return undefined;
     if (isSboConfig(path, json)) return { values: configValues(json) };

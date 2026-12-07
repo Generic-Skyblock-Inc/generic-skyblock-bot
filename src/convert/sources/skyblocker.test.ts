@@ -423,3 +423,145 @@ test("skyblocker: more switches with a clear gsm match", () => {
   assert.deepEqual(c.dungeon_score, { party_chat: true });
   assert.deepEqual(result.problems, []);
 });
+
+const reminder = (enabled: boolean) => ({ enabled, reminderTimes: [60] });
+
+test("skyblocker: event reminders become gsm event popups", () => {
+  const { config } = convertWith(skyblocker, { [MAIN]: main({
+    eventNotifications: {
+      criterion: "SKYBLOCK",
+      reminderSound: "PLING",
+      events: {
+        "Dark Auction": reminder(false),
+        "Spooky Festival": reminder(true),
+        "Traveling Zoo": reminder(false),
+        "Cult of the Fallen Star": reminder(true),
+        "Hoppity's Hunt": reminder(true),
+      },
+    },
+  }) });
+  assert.equal(config.skyblock_events.enabled, true);
+  assert.equal(config.skyblock_events.dark_auction_alert, false);
+  assert.deepEqual(config.skyblock_events.other_event_alerts, ["Spooky Festival", "Cult of the Fallen Star", "Hoppity's Hunt"]);
+  assert.equal(config.skyblock_events.alert_sound, true);
+});
+
+test("skyblocker: reminders switched off as a whole leave gsm event timers off", () => {
+  const { config } = convertWith(skyblocker, { [MAIN]: main({
+    eventNotifications: { criterion: "NONE", reminderSound: "NONE", events: { "Dark Auction": reminder(true) } },
+  }) });
+  assert.equal(config.skyblock_events.enabled, false);
+  assert.equal(config.skyblock_events.alert_sound, false);
+});
+
+test("skyblocker: mimic and prince messages share the gsm party chat switch", () => {
+  const messages = (mimic: boolean, prince: boolean) => convertWith(skyblocker, { [MAIN]: main({
+    dungeons: { mimicMessage: { sendMimicMessage: mimic }, princeMessage: { sendPrinceMessage: prince } },
+  }) }).config.mimic_detector;
+  assert.deepEqual(messages(true, false), { enabled: true, party_chat: true });
+  assert.deepEqual(messages(false, true), { enabled: true, party_chat: true });
+  assert.deepEqual(messages(false, false), { enabled: false, party_chat: false });
+});
+
+test("skyblocker: bazaar order icons, cheap bin highlight and nether fog convert", () => {
+  const convertedWith = (fancyAuctionHouse: boolean) => convertWith(skyblocker, { [MAIN]: main({
+    helpers: { bazaar: { enableBazaarHelper: true } },
+    uiAndVisuals: { fancyAuctionHouse: { enabled: fancyAuctionHouse, highlightCheapBIN: true } },
+    crimsonIsle: { extendNetherFog: true },
+    farming: { greenhouse: { enabled: true, showMutationSlot: false } },
+  }) }).config;
+  const config = convertedWith(true);
+  assert.deepEqual(config.market_overlay, { enabled: true, highlight_ah_deals: true, highlight_orders: true });
+  assert.deepEqual(config.no_render, { enabled: true, nether_fog_darkening: true });
+  assert.deepEqual(config.greenhouse_helper, { enabled: true, mutation_spots: false });
+  assert.deepEqual(convertedWith(false).market_overlay, { enabled: true, highlight_orders: true });
+});
+
+test("skyblocker: extra calendar events deduplicate paired names into gsm event popups", () => {
+  const { config, problems } = convertWith(skyblocker, { [MAIN]: main({
+    eventNotifications: {
+      criterion: "SKYBLOCK",
+      events: {
+        "Bonus Fishing Festival": reminder(true),
+        "Bonus Mining Fiesta": reminder(true),
+        "Election Booth Opens": reminder(true),
+        "Mayor Election": reminder(true),
+        "Election Over!": reminder(true),
+        "Harvest Feast Begins": reminder(true),
+        "Harvest Feast": reminder(false),
+        "Hoppity's Hunt Begins": reminder(true),
+        "Hoppity's Hunt": reminder(true),
+        "Jerry's Workshop Opens": reminder(false),
+        "Jerry's Workshop": reminder(true),
+        "Mayor Jerry": reminder(true),
+        "Year of the Pig Begins": reminder(true),
+      },
+    },
+  }) });
+  assert.equal(config.skyblock_events.enabled, true);
+  assert.deepEqual(config.skyblock_events.other_event_alerts, [
+    "Fishing Festival",
+    "Mining Fiesta",
+    "Election Booth Opens",
+    "Election Over",
+    "Harvest Feast",
+    "Hoppity's Hunt",
+    "Jerry's Workshop",
+    "Mayor Jerry",
+    "Year of the Pig",
+  ]);
+  assert.deepEqual(problems, []);
+});
+
+test("skyblocker: fairy soul waypoints, tooltip extras, bazaar sign helpers and rare drop animations convert", () => {
+  const result = convertWith(skyblocker, { [MAIN]: main({
+    dungeons: {
+      secretWaypoints: { enableSecretWaypoints: true, enableFairySoulWaypoints: true, adaptiveBoxSize: true },
+    },
+    general: {
+      itemTooltip: {
+        enableMotesPrice: true,
+        enableGeorgePrice: true,
+        enableStackingEnchantProgress: true,
+        enableEvolvingItemProgress: false,
+        enableExoticTooltip: true,
+      },
+      specialEffects: {
+        rareDropEffects: true,
+        rareDungeonDropEffects: false,
+        rareDyeDropEffects: true,
+        trophyDropEffects: true,
+        displayItemName: false,
+      },
+    },
+    uiAndVisuals: { bazaarQuickQuantities: { enabled: true, closeSignOnUse: true } },
+    helpers: { bazaar: { enableBazaarMax: true, enableReorderHelper: false } },
+  }) });
+  const c = result.config;
+  assert.deepEqual(c.secret_waypoints, { enabled: true, fairy_souls: true, adaptive_box_size: true });
+  assert.deepEqual(c.item_value_tooltip, { enabled: true, motes_price: true });
+  assert.deepEqual(c.pet_extras, { enabled: true, george_price: true });
+  assert.deepEqual(c.tooltip_info, {
+    enabled: true,
+    evolving_item_progress: false,
+    exotic_tooltip: true,
+    stacking_enchant_progress: true,
+  });
+  assert.deepEqual(c.bazaar_quick_quantities, {
+    enabled: true,
+    bazaar_max: true,
+    close_sign_on_use: true,
+    reorder_helper: false,
+  });
+  assert.deepEqual(c.rare_drop_popup, {
+    enabled: true,
+    item_animation_kinds: ["RNG Drops", "Dyes", "Trophy Fish"],
+    item_animation_name: false,
+  });
+  assert.deepEqual(result.problems, []);
+
+  const effectsOff = convertWith(skyblocker, { [MAIN]: main({
+    general: { specialEffects: { rareDropEffects: false, rareDungeonDropEffects: false, rareDyeDropEffects: false, trophyDropEffects: false } },
+  }) }).config;
+  assert.deepEqual(effectsOff.rare_drop_popup, { item_animation_kinds: [] });
+});

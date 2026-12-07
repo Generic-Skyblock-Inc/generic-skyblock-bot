@@ -226,6 +226,7 @@ const rules: Rule[] = [
   ...BAIT_DISPLAYS.map((name) => on(name, "fishing_bait")),
   ...anyOf(BAIT_DISPLAYS, "fishing_bait.bait_display"),
   on("TREVOR_THE_TRAPPER_FEATURES", "trapper_helpers"),
+  on("ENTITY_OUTLINES.TREVOR_HIGHLIGHT_TRACKED_ENTITY", "trapper_helpers.highlight_animal"),
   on("TREVOR_THE_TRAPPER_FEATURES.TREVOR_HIGHLIGHT_TRACKED_ENTITY", "trapper_helpers.highlight_animal"),
 
   ...[...ZEALOT_COUNTERS, "ENDSTONE_PROTECTOR_DISPLAY"].map((name) => on(name, "zealots_and_nodes")),
@@ -384,7 +385,6 @@ function isDataFile(path: string, json: Record<string, unknown>): boolean {
 export const sba: Source = {
   id: "sba",
   label: "SkyblockAddons",
-  where: "config/skyblockaddons/configurations.json",
   read({ path, json }) {
     if (!isObject(json)) return undefined;
     if (isDataFile(path, json)) return { values: new Map() };

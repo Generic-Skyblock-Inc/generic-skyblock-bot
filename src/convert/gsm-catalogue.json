@@ -426,10 +426,65 @@
                 },
                 {
                     "id": "global_cap_alert",
-                    "name": "Global Cap Alert",
+                    "name": "Sea Creature Count Alert",
                     "kind": "toggle",
-                    "description": "60 sea creatures nearby",
+                    "description": "alerts when nearby sea creatures reach the island threshold",
                     "default": false
+                },
+                {
+                    "id": "threshold_hub",
+                    "name": "Hub Threshold",
+                    "kind": "slider",
+                    "group": "Count Thresholds",
+                    "default": 50.0,
+                    "range": [
+                        5.0,
+                        60.0
+                    ]
+                },
+                {
+                    "id": "threshold_crimson_isle",
+                    "name": "Crimson Isle Threshold",
+                    "kind": "slider",
+                    "group": "Count Thresholds",
+                    "default": 20.0,
+                    "range": [
+                        5.0,
+                        60.0
+                    ]
+                },
+                {
+                    "id": "threshold_crystal_hollows",
+                    "name": "Crystal Hollows Threshold",
+                    "kind": "slider",
+                    "group": "Count Thresholds",
+                    "default": 20.0,
+                    "range": [
+                        5.0,
+                        60.0
+                    ]
+                },
+                {
+                    "id": "threshold_galatea",
+                    "name": "Galatea Threshold",
+                    "kind": "slider",
+                    "group": "Count Thresholds",
+                    "default": 30.0,
+                    "range": [
+                        5.0,
+                        60.0
+                    ]
+                },
+                {
+                    "id": "threshold_other",
+                    "name": "Other Islands Threshold",
+                    "kind": "slider",
+                    "group": "Count Thresholds",
+                    "default": 50.0,
+                    "range": [
+                        5.0,
+                        60.0
+                    ]
                 },
                 {
                     "id": "timer",
@@ -487,7 +542,7 @@
         {
             "id": "bazaar_quick_quantities",
             "name": "Bazaar Quick Quantities",
-            "description": "preset amount buttons for bazaar custom amounts",
+            "description": "preset amount buttons, max alias and reorder helper for bazaar signs",
             "category": "ECONOMY",
             "defaultEnabled": false,
             "toggleable": true,
@@ -498,6 +553,25 @@
                     "kind": "text",
                     "description": "comma separated",
                     "default": "64, 256, 1024, 2240"
+                },
+                {
+                    "id": "close_sign_on_use",
+                    "name": "Close Sign on Use",
+                    "kind": "toggle",
+                    "default": false
+                },
+                {
+                    "id": "bazaar_max",
+                    "name": "Type Max for Max Quantity",
+                    "kind": "toggle",
+                    "default": true
+                },
+                {
+                    "id": "reorder_helper",
+                    "name": "Reorder Cancelled Amount",
+                    "kind": "toggle",
+                    "description": "offers the unfilled amount when you cancel an order",
+                    "default": true
                 }
             ]
         },
@@ -5972,6 +6046,13 @@
                     "default": true
                 },
                 {
+                    "id": "consumable_expiring",
+                    "name": "Consumable Expiring Soon",
+                    "kind": "toggle",
+                    "group": "Gear",
+                    "default": true
+                },
+                {
                     "id": "day_night",
                     "name": "Day and Night Start",
                     "kind": "toggle",
@@ -6346,6 +6427,24 @@
                     "name": "Subtract Bait Cost",
                     "kind": "toggle",
                     "default": true
+                },
+                {
+                    "id": "show_costs",
+                    "name": "Show Costs Line",
+                    "kind": "toggle",
+                    "default": false
+                },
+                {
+                    "id": "show_net_profit",
+                    "name": "Show Net Profit Line",
+                    "kind": "toggle",
+                    "default": false
+                },
+                {
+                    "id": "show_catches",
+                    "name": "Show Catches Line",
+                    "kind": "toggle",
+                    "default": false
                 },
                 {
                     "id": "track_sack_loot",
@@ -8127,6 +8226,12 @@
                     "default": true
                 },
                 {
+                    "id": "ready_alert",
+                    "name": "Ready Again Alert",
+                    "kind": "toggle",
+                    "default": false
+                },
+                {
                     "id": "shown_items",
                     "name": "Shown Items",
                     "kind": "multi",
@@ -8428,7 +8533,7 @@
                     "id": "search_lore",
                     "name": "Search Lore",
                     "kind": "toggle",
-                    "default": false
+                    "default": true
                 }
             ]
         },
@@ -8607,6 +8712,12 @@
                 {
                     "id": "npc_sell_price",
                     "name": "NPC Sell Price",
+                    "kind": "toggle",
+                    "default": true
+                },
+                {
+                    "id": "motes_price",
+                    "name": "Motes Price",
                     "kind": "toggle",
                     "default": true
                 },
@@ -10690,6 +10801,12 @@
                     "name": "Pet Item Value",
                     "kind": "toggle",
                     "default": true
+                },
+                {
+                    "id": "george_price",
+                    "name": "George Sell Price",
+                    "kind": "toggle",
+                    "default": true
                 }
             ]
         },
@@ -11662,6 +11779,27 @@
                     "kind": "toggle",
                     "group": "Display",
                     "default": false
+                },
+                {
+                    "id": "item_animation_kinds",
+                    "name": "Item Animation Drops",
+                    "kind": "multi",
+                    "group": "Drop Animation",
+                    "description": "floating item animation for matching drops",
+                    "default": [],
+                    "options": [
+                        "RNG Drops",
+                        "Dungeon Drops",
+                        "Dyes",
+                        "Trophy Fish"
+                    ]
+                },
+                {
+                    "id": "item_animation_name",
+                    "name": "Show Item Name on Animation",
+                    "kind": "toggle",
+                    "group": "Drop Animation",
+                    "default": true
                 },
                 {
                     "id": "announce_in_party",
@@ -12671,6 +12809,13 @@
                     "default": true
                 },
                 {
+                    "id": "fairy_souls",
+                    "name": "Fairy Souls",
+                    "kind": "toggle",
+                    "group": "Secrets",
+                    "default": false
+                },
+                {
                     "id": "chest_color",
                     "name": "Chest",
                     "kind": "color",
@@ -12719,6 +12864,14 @@
                     "alpha": false
                 },
                 {
+                    "id": "fairy_soul_color",
+                    "name": "Fairy Soul",
+                    "kind": "color",
+                    "group": "Colors",
+                    "default": 16733695,
+                    "alpha": false
+                },
+                {
                     "id": "labels",
                     "name": "Labels",
                     "kind": "toggle",
@@ -12738,6 +12891,14 @@
                     "kind": "toggle",
                     "group": "Rendering",
                     "default": true
+                },
+                {
+                    "id": "adaptive_box_size",
+                    "name": "Adaptive Box Size",
+                    "kind": "toggle",
+                    "group": "Rendering",
+                    "description": "size essence and redstone key boxes to the skull block",
+                    "default": false
                 },
                 {
                     "id": "line_width",
@@ -13091,7 +13252,16 @@
                         "Spooky Festival",
                         "Season of Jerry",
                         "Traveling Zoo",
-                        "Cult of the Fallen Star"
+                        "Cult of the Fallen Star",
+                        "Fishing Festival",
+                        "Mining Fiesta",
+                        "Election Booth Opens",
+                        "Election Over",
+                        "Harvest Feast",
+                        "Hoppity's Hunt",
+                        "Jerry's Workshop",
+                        "Mayor Jerry",
+                        "Year of the Pig"
                     ]
                 },
                 {
@@ -13133,7 +13303,16 @@
                         "Spooky Festival",
                         "Season of Jerry",
                         "Traveling Zoo",
-                        "Cult of the Fallen Star"
+                        "Cult of the Fallen Star",
+                        "Fishing Festival",
+                        "Mining Fiesta",
+                        "Election Booth Opens",
+                        "Election Over",
+                        "Harvest Feast",
+                        "Hoppity's Hunt",
+                        "Jerry's Workshop",
+                        "Mayor Jerry",
+                        "Year of the Pig"
                     ]
                 }
             ]
@@ -14948,7 +15127,7 @@
         {
             "id": "tooltip_info",
             "name": "Tooltip Info",
-            "description": "countdown end times, missing enchants and armor dye hex",
+            "description": "countdown end times, missing enchants, enchant progress and armor dye info",
             "category": "GENERAL",
             "defaultEnabled": false,
             "toggleable": true,
@@ -14963,6 +15142,24 @@
                 {
                     "id": "dye_hex",
                     "name": "Dye Hex on Armor",
+                    "kind": "toggle",
+                    "default": true
+                },
+                {
+                    "id": "exotic_tooltip",
+                    "name": "Exotic Armor Type",
+                    "kind": "toggle",
+                    "default": true
+                },
+                {
+                    "id": "stacking_enchant_progress",
+                    "name": "Stacking Enchant Progress",
+                    "kind": "toggle",
+                    "default": true
+                },
+                {
+                    "id": "evolving_item_progress",
+                    "name": "Evolving Item Progress",
                     "kind": "toggle",
                     "default": true
                 },
@@ -15283,6 +15480,27 @@
                     "group": "Counts",
                     "description": "open odgers trophy fish menu to sync counts",
                     "default": true
+                },
+                {
+                    "id": "frog_discovery_alert",
+                    "name": "Trophy Frog Discovery Alert",
+                    "kind": "toggle",
+                    "group": "Counts",
+                    "default": true
+                },
+                {
+                    "id": "share_fish_discovery",
+                    "name": "Prefill Party on Fish Discovery",
+                    "kind": "toggle",
+                    "group": "Counts",
+                    "default": false
+                },
+                {
+                    "id": "share_frog_discovery",
+                    "name": "Prefill Party on Frog Discovery",
+                    "kind": "toggle",
+                    "group": "Counts",
+                    "default": false
                 },
                 {
                     "id": "compact_chat",

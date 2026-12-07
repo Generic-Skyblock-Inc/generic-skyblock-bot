@@ -29,7 +29,7 @@ test("sbo: every rule points at a gsm feature or setting", () => {
     else if (settingId && gsmSetting(rule.to)?.local) bad.push(`${rule.from} to ${rule.to}: local setting`);
   }
   assert.deepEqual(bad, []);
-  assert.ok(sbo.label && sbo.where);
+  assert.ok(sbo.label);
 });
 
 test("sbo: its files are claimed", () => {

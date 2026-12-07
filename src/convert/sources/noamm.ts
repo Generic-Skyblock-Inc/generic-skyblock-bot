@@ -95,6 +95,8 @@ const offWhileDormant = (convert: Convert | undefined): Convert => (v, src, cont
   return typeof value === "boolean" ? false : value;
 };
 
+const ALWAYS_ON_IN_GSM = "class colors";
+
 function module(names: string | string[], targets: string | string[], entries: Entry[] = [], scope: Scope = "own"): Rule[] {
   const rules: Rule[] = [];
   for (const name of [names].flat()) {
@@ -797,9 +799,8 @@ function shortcutsFrom(values: SourceValues): PortableShortcut[] {
 export const noamm: Source = {
   id: "noamm",
   label: "NoammAddons",
-  where: "config/NoammAddons/config.json and commandShortcuts.json",
   read,
   rules: [...rules, ...hudRules].map((rule) => ({ ...rule, from: lower(rule.from), when: rule.when?.map(lower) })),
   portable: (values) => ({ shortcuts: shortcutsFrom(values) }),
-  ignoresUnmapped: (path) => path.startsWith(DORMANT) || path.startsWith("comp test/"),
+  ignoresUnmapped: (path) => path.startsWith(DORMANT) || path.startsWith("comp test/") || path === ALWAYS_ON_IN_GSM,
 };

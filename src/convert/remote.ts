@@ -1,5 +1,5 @@
 import type { FileStatus } from "./engine.js";
-import { buildReply, type Reply } from "./reply.js";
+import { buildReply, type Reply, type ReplyNotes } from "./reply.js";
 import { convertUploads, MAX_ZIP_BYTES, type Upload } from "./run.js";
 import { screenOf, type Window } from "./screen.js";
 
@@ -22,6 +22,7 @@ async function fetchAttachment(file: RemoteFile): Promise<Uint8Array> {
 export async function convertRemoteFiles(
   files: RemoteFile[],
   window: Window,
+  notes: ReplyNotes = {},
   fetchFile: (file: RemoteFile) => Promise<Uint8Array> = fetchAttachment,
 ): Promise<Reply> {
   const failed: FileStatus[] = [];
@@ -38,5 +39,5 @@ export async function convertRemoteFiles(
     }
   }
   const outcome = await convertUploads(uploads, { screen: screenOf(window), guiScale: window.guiScale });
-  return buildReply({ ...outcome, statuses: [...failed, ...outcome.statuses] }, window);
+  return buildReply({ ...outcome, statuses: [...failed, ...outcome.statuses] }, window, notes);
 }

@@ -321,3 +321,49 @@ test("skyhanni stored data and dev flags are not listed as unmapped", () => {
   });
   assert.deepEqual(result.unmapped.map((u) => u.path), ["misc.somethingNew"]);
 });
+
+test("skyhanni quest warning follows its own switch, not the title option", () => {
+  const warning = (questWarning: boolean, questWarningTitle: boolean) =>
+    convertSkyhanni({ slayer: { questWarning, questWarningTitle } }).config.slayer_tracker.quest_warning;
+  assert.equal(warning(true, false), true);
+  assert.equal(warning(false, true), false);
+});
+
+test("skyhanni mirrorverse parkour helpers share the gsm parkour routes", () => {
+  const mirrorverse = (lavaMaze: boolean, tubulator: boolean) => convertSkyhanni({ rift: { area: { mirrorverse: {
+    lavaMazeConfig: { enabled: lavaMaze }, tubulatorConfig: { enabled: tubulator }, upsideDownParkour: { enabled: false },
+  } } } }).config.mirrorverse;
+  assert.deepEqual(mirrorverse(false, true), { enabled: true, mirrorverse_waypoints: true });
+  assert.deepEqual(mirrorverse(false, false), { enabled: false, mirrorverse_waypoints: false });
+});
+
+test("skyhanni contest times and fortune share one gsm setting", () => {
+  const { config } = convertSkyhanni({ garden: { jacobContest: {
+    ffForContest: false, timesNeeded: { enabled: true }, personalBests: { increaseFF: true },
+  } } });
+  assert.deepEqual(config.garden_menus, { enabled: true, contest_targets: true });
+  assert.deepEqual(config.jacob_contest_summary, { enabled: true, personal_best: true });
+});
+
+test("skyhanni small helpers with a gsm counterpart convert", () => {
+  const { config, unmapped } = convertSkyhanni({
+    misc: {
+      gfsPiggyBank: true, hidePiggyScoreboard: true,
+      commands: { tabComplete: { gfsSack: true } },
+      navigation: { pathfinding: { startFromEye: true } },
+      trevorTheTrapper: { readyTitle: true },
+    },
+    inventory: { middleClickFix: true, auctions: { highlightAuctions: true } },
+    event: { bingo: { bingoCard: { enabled: true, bingoSplashGuide: true } }, diana: { warnOnChainComp: true } },
+  });
+  assert.equal(config.piggy_bank_helper.enabled, true);
+  assert.equal(config.custom_scoreboard.prefix_piggy, "Purse");
+  assert.equal(config.command_completions.enabled, true);
+  assert.equal(config.navigation.start_from_eye, true);
+  assert.equal(config.trapper_helpers.ready_alert, true);
+  assert.deepEqual(config.input_tweaks, { enabled: true, middle_click_fix: true });
+  assert.deepEqual(config.market_overlay, { enabled: true, highlight_orders: true });
+  assert.deepEqual(config.bingo_card, { enabled: true, goal_tips: true });
+  assert.equal(config.diana.use_spade_reminder, true);
+  assert.deepEqual(unmapped, []);
+});

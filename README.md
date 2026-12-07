@@ -23,8 +23,15 @@ npm start
 
 ## Config Converter
 
-`/convert` turns config files from SkyHanni, Skyblocker, Odin, NoammAddons, NoFrills, Firmament, SkyOcean, Feesh, SkyblockAddons and SBO into a GSM share code for `/gsm config paste` and a `config.json`. It takes up to 5 files or zips of a mod's config folder and replies only to the caller. HUD positions, shortcuts, hotkeys, inventory buttons and waypoint groups carry over.
+`/convert` moves a config from SkyHanni, Skyblocker, Odin, NoammAddons, NoFrills, Firmament, SkyOcean, Feesh, SkyblockAddons or SBO into a GSM share code for `/gsm config paste`. HUD positions, shortcuts, hotkeys, inventory buttons and waypoint groups carry over.
 
+- `/convert` with no file opens a guide: pick the mod, see which files to grab and where they are, upload them in a popup, then follow the steps to load the result. Everything is only shown to the caller.
+- `/convert file1 ...` skips the guide and converts up to 5 files or zips.
+- `/convert-panel` (Manage Server) posts a public Convert My Config button that opens the guide for whoever presses it.
+
+For working on it:
+
+- `src/convert/guide.ts` is the guide text: every mod's files, where they are and what each one carries.
 - `src/convert/sources/` has one file per mod: how to recognise its files and which setting goes where.
 - `src/convert/gsm-catalogue.json` is every GSM feature and setting. Every converted value is checked against it.
 - `npm test` runs the converter tests. A rule pointing at a GSM setting that no longer exists fails them.

@@ -36,7 +36,7 @@ test("feesh: every rule points at a gsm feature or setting", () => {
     else if (settingId && gsmSetting(rule.to)?.local) bad.push(`${rule.from} to ${rule.to}: local setting`);
   }
   assert.deepEqual(bad, []);
-  assert.ok(feesh.label && feesh.where);
+  assert.ok(feesh.label);
 });
 
 test("feesh: its files are claimed", () => {
@@ -140,7 +140,8 @@ test("feesh: alerts convert", () => {
   assert.deepEqual(c.fishing_personal_bests, { enabled: true });
   assert.deepEqual(c.fishing_bait, { enabled: false, bait_change_warning: false });
   assert.deepEqual(result.problems, []);
-  assert.deepEqual(result.unmapped.map((u) => u.path), ["Alerts.alertOnSpiritMaskUsed"]);
+  assert.deepEqual(c.invincibility_hud, { enabled: true, proc_alert: true });
+  assert.deepEqual(result.unmapped.map((u) => u.path), []);
 });
 
 test("feesh: overlays, items and world rendering convert", () => {
@@ -299,4 +300,54 @@ test("feesh: the bobber counter position needs the bobbin time counter", () => {
   const overlays = { nearbyEntitiesCounterOverlay: true, nearbyEntitiesCounterTypes: ["LEGION", "CHUMCAP_BUCKETS"] };
   const result = convertWith(feesh, { [CONFIG]: config({ Overlays: overlays }), [COORDS]: position });
   assert.deepEqual(result.config.fishing_extras, { enabled: false });
+});
+
+test("feesh: consumable, threshold, spirit mask ready, trophy shares and profit tracker toggles convert", () => {
+  const result = convertWith(feesh, { [CONFIG]: config({
+    Alerts: {
+      alertOnConsumableExpiresSoon: true,
+      alertOnSpiritMaskBack: true,
+      alertOnTrophyFrogDiscovered: true,
+      alertOnSeaCreaturesCountThreshold: true,
+      seaCreaturesCountThreshold_Hub: 45,
+      seaCreaturesCountThreshold_CrimsonIsle: 18,
+      seaCreaturesCountThreshold_CrystalHollows: 15,
+      seaCreaturesCountThreshold_Galatea: 25,
+      seaCreaturesCountThreshold_Default: 40,
+    },
+    Chat: {
+      shareTrophyFishDiscovered: true,
+      shareTrophyFrogDiscovered: false,
+    },
+    Overlays: {
+      fishingProfitTrackerOverlay: true,
+      shouldShowCostsInFishingProfitTracker: true,
+      shouldShowNetProfitInFishingProfitTracker: true,
+      shouldShowCatchesInFishingProfitTracker: false,
+    },
+  }) });
+  const c = result.config;
+  assert.deepEqual(c.fishing_alerts, { enabled: true, consumable_expiring: true });
+  assert.deepEqual(c.invincibility_hud, { enabled: true, ready_alert: true });
+  assert.deepEqual(c.trophy_fish_tracker, {
+    frog_discovery_alert: true,
+    share_fish_discovery: true,
+    share_frog_discovery: false,
+  });
+  assert.deepEqual(c.barn_timer, {
+    global_cap_alert: true,
+    threshold_crimson_isle: 18,
+    threshold_crystal_hollows: 15,
+    threshold_galatea: 25,
+    threshold_hub: 45,
+    threshold_other: 40,
+  });
+  assert.deepEqual(c.fishing_profit, {
+    enabled: true,
+    show_catches: false,
+    show_costs: true,
+    show_net_profit: true,
+  });
+  assert.deepEqual(result.problems, []);
+  assert.deepEqual(result.unmapped, []);
 });

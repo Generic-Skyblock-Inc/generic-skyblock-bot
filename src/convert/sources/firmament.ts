@@ -370,7 +370,6 @@ const UNCONVERTIBLE_CONFIGS = ["configconfig.", "developer.", "repo."];
 export const firmament: Source = {
   id: "firmament",
   label: "Firmament",
-  where: "config/firmament as a zip",
   read({ path, json }) {
     const spot = place(path);
     if (!spot) return undefined;

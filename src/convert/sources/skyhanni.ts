@@ -94,8 +94,14 @@ const COLOSSEUM = [
 ];
 const GARDEN_MENUS = [
   "garden.skyMart.copperPrice", "garden.anitaShop.medalProfitEnabled", "garden.jacobContest.ffForContest",
-  "garden.jacobContest.zorroCapeProtection",
+  "garden.jacobContest.timesNeeded.enabled", "garden.jacobContest.zorroCapeProtection",
 ];
+const CONTEST_TARGETS = ["garden.jacobContest.ffForContest", "garden.jacobContest.timesNeeded.enabled"];
+const MIRRORVERSE_PARKOUR = [
+  "rift.area.mirrorverse.lavaMazeConfig.enabled", "rift.area.mirrorverse.tubulatorConfig.enabled",
+  "rift.area.mirrorverse.upsideDownParkour.enabled",
+];
+const EXPERIMENT_ADDONS = "inventory.experimentationTable.addons.enabled";
 const GREENHOUSE = ["garden.greenhouse.showDisplay", "garden.greenhouse.phantomleafSolver", "garden.dnaAnalyzerSolver.enabled"];
 const PEST_TRACKER = ["garden.pests.pestFinder.showDisplay", "garden.pests.spray.displayEnabled"];
 const DIANA_MOBS: [string, string][] = [
@@ -229,6 +235,7 @@ const rules: Rule[] = [
   r("slayer.slayerBossWarning.percent", "slayer_tracker.boss_soon_percent", as.num),
   ...either(["slayer.timeToKillMessage", "slayer.slayerTimeMessages.timeToKill"], "slayer_tracker.kill_time_message"),
   r("slayer.questWarningTitle", "slayer_tracker.quest_warning"),
+  r("slayer.questWarning", "slayer_tracker.quest_warning"),
   r("slayer.cocoonTitle", "slayer_tracker.cocoon_alert"),
   ...SLAYER_TRACKER.map((from) => r(from, "slayer_tracker")),
   r("slayer.blazes.hellion.hideDaggerWarning", "slayer_cleanup.hide_attunement_spam"),
@@ -424,6 +431,8 @@ const rules: Rule[] = [
   r("rift.area.mirrorverse.craftingRoom.enabled", "mirrorverse.crafting_room"),
   r("rift.area.mirrorverse.danceRoomHelper.enabled", "mirrorverse"),
   r("rift.area.mirrorverse.danceRoomHelper.enabled", "mirrorverse.dance_room"),
+  ...MIRRORVERSE_PARKOUR.map((from) => r(from, "mirrorverse")),
+  ...any(MIRRORVERSE_PARKOUR, "mirrorverse.mirrorverse_waypoints"),
   r("rift.area.livingCave.livingMetal.enabled", "living_cave"),
   r("rift.area.livingCave.livingMetal.enabled", "living_cave.living_metal"),
   r("rift.area.livingCave.livingMetalSuitProgress.enabled", "living_cave.living_metal_suit"),
@@ -465,7 +474,8 @@ const rules: Rule[] = [
   ...GARDEN_MENUS.map((from) => r(from, "garden_menus")),
   r("garden.skyMart.copperPrice", "garden_menus.skymart_prices"),
   r("garden.anitaShop.medalProfitEnabled", "garden_menus.anita_prices"),
-  r("garden.jacobContest.ffForContest", "garden_menus.contest_targets"),
+  ...any(CONTEST_TARGETS, "garden_menus.contest_targets"),
+  ...both("garden.jacobContest.personalBests.increaseFF", "jacob_contest_summary", "personal_best"),
   r("garden.jacobContest.zorroCapeProtection", "garden_menus.zorro_protection"),
   r("garden.moneyPerHours.display", "crop_money_per_hour"),
   r("garden.moneyPerHours.showOnlyBest", "crop_money_per_hour.rows", as.num),
@@ -502,6 +512,8 @@ const rules: Rule[] = [
 
   // ---- events ----
   r("event.bingo.bingoCard.enabled", "bingo_card"),
+  r("event.bingo.bingoCard.bingoSplashGuide", "bingo_card.goal_tips"),
+  r("event.diana.warnOnChainComp", "diana.use_spade_reminder"),
   r("event.diana.highlightRareMobs", "diana.highlight_inquisitor"),
   r("event.diana.color", "diana.inquisitor_color", color),
   r("event.diana.guess", "diana.spade_guess"),
@@ -568,7 +580,8 @@ const rules: Rule[] = [
   r("inventory.enchantParsing.colorParsing", "enchant_colors"),
   r("inventory.enchantParsing.boldPerfectEnchant", "enchant_colors.bold_perfect"),
   ...ENCHANT_TIERS.map(([tier, setting]) => r(`inventory.enchantParsing.${tier}EnchantColor`, `enchant_colors.${setting}`, namedColor)),
-  r("inventory.experimentationTable.addons.enabled", "experiment_solvers"),
+  r(EXPERIMENT_ADDONS, "experiment_solvers"),
+  r("inventory.experimentationTable.addons.highlightNextClick", "experiment_solvers", undefined, [EXPERIMENT_ADDONS]),
   r("inventory.experimentationTable.addons.preventMisclicks", "experiment_solvers.block_wrong", whileOn("inventory.experimentationTable.addons.enabled")),
   r("inventory.experimentationTable.superpairs.clickedItemsVisible.enabled", "experiment_solvers"),
   r("inventory.experimentationTable.superpairs.clickedItemsVisible.enabled", "experiment_solvers.superpairs_items"),
@@ -608,7 +621,14 @@ const rules: Rule[] = [
   r("misc.hideArmor.mode", "no_render", noneOf("OFF")),
   r("misc.hideArmor.mode", "no_render.own_armor", oneOf("OWN", "ALL")),
   r("misc.hideArmor.mode", "no_render.others_armor", oneOf("OTHERS", "ALL")),
-  r("misc.commands.tabComplete.warps", "command_completions"),
+  ...either(["misc.commands.tabComplete.warps", "misc.commands.tabComplete.gfsSack"], "command_completions"),
+  r("misc.gfsPiggyBank", "piggy_bank_helper"),
+  r("misc.hidePiggyScoreboard", "custom_scoreboard.prefix_piggy", as.ifTrue("Purse")),
+  r("misc.navigation.pathfinding.startFromEye", "navigation.start_from_eye"),
+  r("misc.pets.display.text.equippedPet.nameLevel", "pet_hud.show_level"),
+  r("inventory.middleClickFix", "input_tweaks"),
+  r("inventory.middleClickFix", "input_tweaks.middle_click_fix"),
+  ...both("inventory.auctions.highlightAuctions", "market_overlay", "highlight_orders"),
   r("misc.partyCommands.pingCommand", "party_commands"),
   r("misc.partyCommands.pingCommand", "party_commands.ping"),
   r("misc.lastServers.enabled", "previous_servers.warn_rejoin"),
@@ -616,6 +636,7 @@ const rules: Rule[] = [
   r("misc.trevorTheTrapper.solver", "trapper_helpers"),
   r("misc.trevorTheTrapper.solver", "trapper_helpers.highlight_animal"),
   r("misc.trevorTheTrapper.mobDiedMessage", "trapper_helpers.animal_died_alert"),
+  r("misc.trevorTheTrapper.readyTitle", "trapper_helpers.ready_alert"),
   r("misc.trevorTheTrapper.dataTracker", "trapper_helpers.pelt_tracker"),
   r("misc.minions.hopperProfitDisplay", "minion_helper"),
   ...both("misc.hideExplosions", "no_render", "explosions"),
@@ -800,7 +821,6 @@ function isPosition(v: Record<string, unknown>): boolean {
 export const skyhanni: Source = {
   id: "skyhanni",
   label: "SkyHanni",
-  where: "config/skyhanni/config.json",
   read({ json }) {
     if (!isObject(json)) return undefined;
     if (!isObject(json.dungeon) || !(isObject(json.garden) || isObject(json.inventory) || typeof json.lastVersion === "number")) return undefined;

@@ -26,7 +26,7 @@ for (const source of sources) {
 
 test("sources have distinct ids and say where their file is", () => {
   assert.equal(new Set(sources.map((s) => s.id)).size, sources.length);
-  for (const source of sources) assert.ok(source.label && source.where, source.id);
+  for (const source of sources) assert.ok(source.label, source.id);
 });
 
 const odinConfig = JSON.stringify([

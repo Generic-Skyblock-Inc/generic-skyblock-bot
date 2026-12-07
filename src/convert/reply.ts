@@ -1,4 +1,5 @@
 import { gsmFeatures, type FileStatus } from "./engine.js";
+import { DEFAULT_WINDOW_TEXT, missingFiles, whereFiles } from "./guide.js";
 import type { Outcome } from "./run.js";
 import { windowText, type Window } from "./screen.js";
 import { sources } from "./sources/index.js";
@@ -6,45 +7,37 @@ import { sources } from "./sources/index.js";
 export type ReplyFile = { attachment: Buffer; name: string };
 export type ReplyEmbed = { title: string; description: string; fields: { name: string; value: string }[] };
 export type Reply = { content: string; embeds: ReplyEmbed[]; files: ReplyFile[] };
+export type ReplyNotes = { unreadableWindow?: string };
 
 const CONTENT_LIMIT = 2000;
 const FIELD_LIMIT = 1024;
 const SHOWN_FILES = 12;
 const SHOWN_FEATURES = 15;
+const SHARE_CODE_FILE = "gsm-share-code.txt";
 
 const SETUP_NAMES: Record<string, string> = {
-  shortcuts: "shortcuts",
-  hotkeys: "hotkeys",
-  "chat-tabs": "chat tabs",
-  "inventory-buttons": "inventory buttons",
-  "item-favourites": "item favourites",
-  "waypoint-groups": "waypoint groups",
-  "dungeon-waypoints": "dungeon waypoints",
-  "secret-routes": "secret routes",
+  shortcuts: "shortcut",
+  hotkeys: "hotkey",
+  "chat-tabs": "chat tab",
+  "inventory-buttons": "inventory button",
+  "item-favourites": "item favourite",
+  "waypoint-groups": "waypoint group",
+  "dungeon-waypoints": "dungeon waypoint",
+  "secret-routes": "secret route",
 };
 
-export const WHERE_FILES = sources.map((s) => `**${s.label}**: \`${s.where}\``).join("\n");
-
-export const HOW_TO_LOAD = [
-  "1. Copy the share code.",
-  "2. Run `/gsm config paste` in game, it reads the code from your clipboard.",
-  "**This replaces your whole GSM config**, features not in the code go back to default.",
-  "`/gsm config undo` puts your old config back.",
-].join("\n");
-
-export function helpText(): string {
+function howToLoad(codeInFile: boolean): string {
   return [
-    "## GSM Config Converter",
-    `Turns your settings from ${sources.map((s) => s.label).join(", ")} into a GSM config.`,
+    codeInFile
+      ? `1. Open \`${SHARE_CODE_FILE}\` below, select everything in it and copy it.`
+      : "1. Copy the share code above. The copy button is in the corner of the code box.",
+    "2. Start Minecraft with GSM and join any world or server.",
+    "3. Run `/gsm config paste`. It reads the code from your clipboard.",
+    "4. Run `/gsm hud` to check where your HUD widgets landed and drag them if needed.",
     "",
-    "Attach your config files to `/convert`, up to 5 at once. A zip of a mod's config folder works too, up to 10 MB.",
-    "Several mods are merged, a GSM feature is on when any of them had it on.",
-    "",
-    "**Where the files are** (inside your `.minecraft` or instance folder)",
-    WHERE_FILES,
-    "",
-    "**Loading it in game**",
-    HOW_TO_LOAD,
+    "**This replaces your whole GSM config.** Features not in the code go back to default.",
+    "`/gsm config undo` puts your old config back.",
+    "`config.json` is the same settings as a file. Copying its text works with `/gsm config paste` too.",
   ].join("\n");
 }
 
@@ -67,20 +60,31 @@ function fitLines(items: string[], max = FIELD_LIMIT): string {
   return out.join("\n") || "none";
 }
 
+function explained(note: string, items: string[]): string {
+  const prefix = `-# ${note}\n`;
+  return prefix + fitLines(items, FIELD_LIMIT - prefix.length);
+}
+
 function statusLine(status: FileStatus): string {
   const name = cut(status.path, 80);
   if (!status.source) return `**${name}**: skipped, ${status.refused}`;
   return `**${name}**: ${status.source.label}${status.version ? ` (version ${cut(status.version, 30)})` : ""}`;
 }
 
-export function buildReply(outcome: Outcome, window: Window): Reply {
+export function buildReply(outcome: Outcome, window: Window, notes: ReplyNotes = {}): Reply {
   const shown = outcome.statuses.slice(0, SHOWN_FILES).map(statusLine);
   if (outcome.statuses.length > SHOWN_FILES) shown.push(`and ${outcome.statuses.length - SHOWN_FILES} more files`);
   if (outcome.unrecognised) shown.push(`${plural(outcome.unrecognised, "other file")} in the zip belonged to no supported mod`);
 
   const result = outcome.result;
   if (!result || outcome.shareCode === undefined || outcome.configText === undefined) {
-    const lines = [...shown, "", "Nothing to convert. Send one of these files:", WHERE_FILES];
+    const lines = [
+      ...shown,
+      "",
+      "Nothing to convert. None of these is a config file of a supported mod.",
+      "Run `/convert` with no file for a step by step guide. The main file of each mod:",
+      whereFiles(),
+    ];
     return { content: cut(lines.join("\n"), CONTENT_LIMIT), embeds: [], files: [] };
   }
 
@@ -92,19 +96,23 @@ export function buildReply(outcome: Outcome, window: Window): Reply {
   const featureName = (id: string) => gsmFeatures.get(id)?.name ?? id;
 
   const summary = [`Carried over **${plural(result.applied.length, "setting")}** into **${plural(settingsPerFeature.size, "GSM feature")}**.`];
-  const setups = result.setupSummary.filter((s) => s.kept > 0).map((s) => `${s.kept} ${SETUP_NAMES[s.id] ?? s.id}`);
+  const setups = result.setupSummary.filter((s) => s.kept > 0).map((s) => plural(s.kept, SETUP_NAMES[s.id] ?? s.id));
   if (setups.length) summary.push(`Also carried over ${setups.join(", ")}. These replace the ones you have in GSM.`);
-  if (result.problems.length) summary.push(`${plural(result.problems.length, "setting")} could not be used.`);
-  if (result.screenUsed) summary.push(`HUD positions were placed for a ${windowText(window)} window. Give yours with the \`screen\` option.`);
+  if (notes.unreadableWindow !== undefined) {
+    summary.push(`Couldn't read the window size \`${cut(notes.unreadableWindow.replaceAll("`", "'"), 40)}\`, write it like \`1920x1080 gui 2\`. Used ${DEFAULT_WINDOW_TEXT}.`);
+  } else if (result.screenUsed) {
+    summary.push(`HUD positions were placed for a ${windowText(window)} window. If yours is different, convert again and fill in the window size.`);
+  }
 
   const head = [...shown, "", ...summary].join("\n");
   const block = `\n**Share code**\n\`\`\`\n${outcome.shareCode}\n\`\`\``;
   const files: ReplyFile[] = [];
+  const codeInFile = head.length + block.length > CONTENT_LIMIT;
   let content: string;
-  if (head.length + block.length <= CONTENT_LIMIT) content = head + block;
+  if (!codeInFile) content = head + block;
   else {
-    content = cut(head, CONTENT_LIMIT - 80) + "\n**Share code** is in `gsm-share-code.txt`.";
-    files.push({ attachment: Buffer.from(outcome.shareCode + "\n"), name: "gsm-share-code.txt" });
+    content = cut(head, CONTENT_LIMIT - 80) + `\n**Share code** is in \`${SHARE_CODE_FILE}\`.`;
+    files.push({ attachment: Buffer.from(outcome.shareCode + "\n"), name: SHARE_CODE_FILE });
   }
   files.push({ attachment: Buffer.from(outcome.configText), name: "config.json" });
 
@@ -116,23 +124,28 @@ export function buildReply(outcome: Outcome, window: Window): Reply {
   const listed = features.slice(0, SHOWN_FEATURES);
   if (features.length > SHOWN_FEATURES) listed.push(`and ${features.length - SHOWN_FEATURES} more in config.json`);
   const fields = [{ name: `Converted Features (${features.length})`, value: fitLines(listed) }];
+  const missing = missingFiles(outcome.statuses);
+  if (missing.length) {
+    fields.push({ name: "Not in Your Upload", value: explained("Convert again with these added to carry them over too.", missing) });
+  }
   if (result.problems.length) {
     fields.push({
       name: `Could Not Be Used (${result.problems.length})`,
-      value: fitLines(result.problems.map((p) => `\`${cut(p.from, 60)}\` to ${featureName(p.to.split(".")[0])}: ${cut(p.reason, 80)}`)),
+      value: explained(
+        "GSM doesn't accept these values, so they stay at GSM's default.",
+        result.problems.map((p) => `\`${cut(p.from, 60)}\` to ${featureName(p.to.split(".")[0])}: ${cut(p.reason, 80)}`),
+      ),
     });
   }
   if (result.unmapped.length) {
     const labels = new Map(sources.map((s) => [s.id, s.label]));
     fields.push({
       name: `No GSM Match (${result.unmapped.length})`,
-      value: fitLines(result.unmapped.map((u) => `\`${cut(u.path, 70)}\` (${labels.get(u.mod) ?? u.mod})`)),
+      value: explained(
+        "GSM has nothing like these, there is nothing to do about them.",
+        result.unmapped.map((u) => `\`${cut(u.path, 70)}\` (${labels.get(u.mod) ?? u.mod})`),
+      ),
     });
   }
-  const embed: ReplyEmbed = {
-    title: "Load It in Game",
-    description: `${HOW_TO_LOAD}\n\`config.json\` is the same settings as a file.`,
-    fields,
-  };
-  return { content, embeds: [embed], files };
+  return { content, embeds: [{ title: "Load It in Game", description: howToLoad(codeInFile), fields }], files };
 }

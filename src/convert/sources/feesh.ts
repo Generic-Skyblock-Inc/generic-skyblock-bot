@@ -107,6 +107,7 @@ const FISHING_ALERTS: [setting: string, alert: string][] = [
   ["alertOnChumBucketAutoPickup", "chum_bucket_picked_up"],
   ["alertOnThunderBottleCharged", "bottle_charged"],
   ["alertOnOutOfAir", "out_of_air"],
+  ["alertOnConsumableExpiresSoon", "consumable_expiring"],
 ];
 
 const SLOT_TEXTS: [setting: string, label: string][] = [
@@ -139,8 +140,13 @@ const rules: Rule[] = [
 
   ...FISHING_ALERTS.flatMap(([setting, alert]) => both(`${ALERTS}${setting}`, "fishing_alerts", alert)),
   r(`${ALERTS}alertOnDayNightOnlyWhenFishing`, "fishing_alerts.day_night_fishing_only"),
+  ...both(`${ALERTS}alertOnSpiritMaskUsed`, "invincibility_hud", "proc_alert"),
+  ...both(`${ALERTS}alertOnSpiritMaskBack`, "invincibility_hud", "ready_alert"),
 
   r(`${ALERTS}alertOnTrophyFishDiscovered`, "trophy_fish_tracker.discovery_alert"),
+  r(`${ALERTS}alertOnTrophyFrogDiscovered`, "trophy_fish_tracker.frog_discovery_alert"),
+  r(`${CHAT}shareTrophyFishDiscovered`, "trophy_fish_tracker.share_fish_discovery"),
+  r(`${CHAT}shareTrophyFrogDiscovered`, "trophy_fish_tracker.share_frog_discovery"),
   r(`${CHAT}hideTrophyFishCatches`, "trophy_fish_tracker.hide_repeats", hiddenTrophyRarities),
 
   ...both(`${ALERTS}alertOnGoldenFishSpawn`, "golden_fish", "golden_fish_spawn_alert"),
@@ -151,6 +157,12 @@ const rules: Rule[] = [
 
   r(`${OVERLAYS}barnFishingTimerOverlay`, "barn_timer"),
   r(`${ALERTS}alertOnSeaCreaturesPersonalCap`, "barn_timer.personal_cap_alert"),
+  r(`${ALERTS}alertOnSeaCreaturesCountThreshold`, "barn_timer.global_cap_alert"),
+  r(`${ALERTS}seaCreaturesCountThreshold_Hub`, "barn_timer.threshold_hub", as.num),
+  r(`${ALERTS}seaCreaturesCountThreshold_CrimsonIsle`, "barn_timer.threshold_crimson_isle", as.num),
+  r(`${ALERTS}seaCreaturesCountThreshold_CrystalHollows`, "barn_timer.threshold_crystal_hollows", as.num),
+  r(`${ALERTS}seaCreaturesCountThreshold_Galatea`, "barn_timer.threshold_galatea", as.num),
+  r(`${ALERTS}seaCreaturesCountThreshold_Default`, "barn_timer.threshold_other", as.num),
   r(`${ALERTS}alertOnSeaCreaturesTimerThreshold`, "barn_timer.warning_seconds", as.ifTrue(BARN_DESPAWN_WARNING_SECONDS, 0)),
   position("barnFishingTimer", "barn_timer.timer"),
 
@@ -179,6 +191,9 @@ const rules: Rule[] = [
   position("seaCreaturesTracker", "sea_creature_tracker.tracker"),
 
   r(`${OVERLAYS}fishingProfitTrackerOverlay`, "fishing_profit"),
+  r(`${OVERLAYS}shouldShowCostsInFishingProfitTracker`, "fishing_profit.show_costs"),
+  r(`${OVERLAYS}shouldShowNetProfitInFishingProfitTracker`, "fishing_profit.show_net_profit"),
+  r(`${OVERLAYS}shouldShowCatchesInFishingProfitTracker`, "fishing_profit.show_catches"),
   position("fishingProfitTracker", "fishing_profit.profit"),
 
   r(`${OVERLAYS}fishingHookTimerOverlay`, "bobber_timer"),
@@ -273,7 +288,6 @@ function isSoundList(path: string, json: Record<string, unknown>): boolean {
 export const feesh: Source = {
   id: "feesh",
   label: "Feesh",
-  where: "config/feesh/config.jsonc and config/feesh/overlayCoordsData.json",
   read({ path, json }) {
     if (!isObject(json)) return undefined;
     if (isFeeshConfig(path, json)) return { values: flattenObject(json) };

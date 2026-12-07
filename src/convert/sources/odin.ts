@@ -32,6 +32,10 @@ const odinColor: Convert = (v) => {
   return argb(m[4] ? parseInt(m[4], 16) : 255, parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16));
 };
 
+const MIMIC_PARTY_MESSAGES = ["mimic/send mimic message", "mimic/toggle mimic message", "mimic/send prince message"];
+const announcesKills: Convert = (v, src) =>
+  typeof v === "boolean" ? MIMIC_PARTY_MESSAGES.some((path) => src.get(path) === true) : SKIP;
+
 const plain = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "");
 
 function choice(table: Record<string, unknown>): Convert {
@@ -338,6 +342,7 @@ const rules: Rule[] = [
   ]),
   ...module("Mimic", "mimic_detector", [
     [["Send Mimic Message", "Toggle Mimic Message"], "mimic_detector.party_chat"],
+    ["Send Prince Message", "mimic_detector.party_chat", announcesKills],
     ["Mimic Message", "mimic_detector.mimic_text", as.text],
     ["Prince Message", "mimic_detector.prince_text", as.text],
     ["Send Bat Message", "mimic_detector.bat_alerts"],
@@ -541,7 +546,6 @@ function flatten(modules: OdinModule[]): SourceValues {
 export const odin: Source = {
   id: "odin",
   label: "Odin",
-  where: "config/odin/odin-config.json",
   read({ json }) {
     if (!Array.isArray(json) || !json.length) return undefined;
     if (!json.every((m) => isObject(m) && "name" in m && "enabled" in m)) return undefined;
