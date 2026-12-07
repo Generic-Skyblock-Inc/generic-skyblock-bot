@@ -21,9 +21,20 @@ npm run deploy   # register slash commands
 npm start
 ```
 
+## Config Converter
+
+`/convert` turns config files from SkyHanni, Skyblocker, Odin, NoammAddons, NoFrills, Firmament, SkyOcean, Feesh, SkyblockAddons and SBO into a GSM share code for `/gsm config paste` and a `config.json`. It takes up to 5 files or zips of a mod's config folder and replies only to the caller. HUD positions, shortcuts, hotkeys, inventory buttons and waypoint groups carry over.
+
+- `src/convert/sources/` has one file per mod: how to recognise its files and which setting goes where.
+- `src/convert/gsm-catalogue.json` is every GSM feature and setting. Every converted value is checked against it.
+- `npm test` runs the converter tests. A rule pointing at a GSM setting that no longer exists fails them.
+- `npm run convert -- preview/convert <files or zips> [--screen "1920x1080 gui 2"]` converts without Discord.
+- `npm run catalogue` dumps the catalogue again after a mod update, and `npm run verify` imports every share code in `preview/convert` through the mod's own import. Both run a Gradle test in a mod checkout at `../generic-skyblock-mod` or `GSM_MOD_DIR`.
+
 ## For AI
 - `npm run preview -- <command|all> <name> [profile|-] [view]` renders commands against live data without Discord and writes a Discord-style HTML preview to `preview/`. It flags embed limit problems with `!!`.
 - `npm run typecheck`
+- `npm test`
 
 ## Repos
 

@@ -7,7 +7,11 @@
     "deploy": "tsx --env-file=.env src/deploy.ts",
     "preview": "tsx --env-file=.env src/preview.ts",
     "typecheck": "tsc --noEmit",
-    "emojis": "tsx --env-file=.env scripts/upload-emojis.ts"
+    "emojis": "tsx --env-file=.env scripts/upload-emojis.ts",
+    "test": "tsx --test \"src/**/*.test.ts\"",
+    "convert": "tsx scripts/convert.ts",
+    "catalogue": "node scripts/gradle.mjs catalogue",
+    "verify": "node scripts/gradle.mjs verify"
   },
   "engines": {
     "node": ">=22"
