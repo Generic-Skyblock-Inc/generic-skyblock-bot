@@ -5433,7 +5433,13 @@
                         "Move",
                         "Look",
                         "Block",
-                        "None"
+                        "None",
+                        "AOTV",
+                        "Pearl",
+                        "Superboom",
+                        "Stonk",
+                        "Entrance",
+                        "Prince"
                     ]
                 },
                 {
@@ -5500,6 +5506,54 @@
                     "alpha": false
                 },
                 {
+                    "id": "aotv_color",
+                    "name": "AOTV",
+                    "kind": "color",
+                    "group": "Colors",
+                    "default": 10049023,
+                    "alpha": false
+                },
+                {
+                    "id": "pearl_color",
+                    "name": "Pearl",
+                    "kind": "color",
+                    "group": "Colors",
+                    "default": 52377,
+                    "alpha": false
+                },
+                {
+                    "id": "superboom_color",
+                    "name": "Superboom",
+                    "kind": "color",
+                    "group": "Colors",
+                    "default": 16724872,
+                    "alpha": false
+                },
+                {
+                    "id": "stonk_color",
+                    "name": "Stonk",
+                    "kind": "color",
+                    "group": "Colors",
+                    "default": 11197747,
+                    "alpha": false
+                },
+                {
+                    "id": "entrance_color",
+                    "name": "Entrance",
+                    "kind": "color",
+                    "group": "Colors",
+                    "default": 3381759,
+                    "alpha": false
+                },
+                {
+                    "id": "prince_color",
+                    "name": "Prince",
+                    "kind": "color",
+                    "group": "Colors",
+                    "default": 16777045,
+                    "alpha": false
+                },
+                {
                     "id": "edit_key",
                     "name": "Toggle Edit Mode",
                     "kind": "keybind",
@@ -5526,6 +5580,42 @@
                     "kind": "keybind",
                     "group": "Keys",
                     "default": ""
+                },
+                {
+                    "id": "shown_types",
+                    "name": "Shown Types",
+                    "kind": "multi",
+                    "group": "Rendering",
+                    "default": [
+                        "Normal",
+                        "Secret",
+                        "Etherwarp",
+                        "Move",
+                        "Look",
+                        "Block",
+                        "None",
+                        "AOTV",
+                        "Pearl",
+                        "Superboom",
+                        "Stonk",
+                        "Entrance",
+                        "Prince"
+                    ],
+                    "options": [
+                        "Normal",
+                        "Secret",
+                        "Etherwarp",
+                        "Move",
+                        "Look",
+                        "Block",
+                        "None",
+                        "AOTV",
+                        "Pearl",
+                        "Superboom",
+                        "Stonk",
+                        "Entrance",
+                        "Prince"
+                    ]
                 },
                 {
                     "id": "labels",

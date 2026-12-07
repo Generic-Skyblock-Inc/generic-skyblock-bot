@@ -565,3 +565,58 @@ test("skyblocker: fairy soul waypoints, tooltip extras, bazaar sign helpers and 
   }) }).config;
   assert.deepEqual(effectsOff.rare_drop_popup, { item_animation_kinds: [] });
 });
+
+test("skyblocker: custom dungeon waypoint kinds convert into shown types and gate feature enable on secret waypoints", () => {
+  const on = convertWith(skyblocker, { [MAIN]: main({
+    dungeons: {
+      secretWaypoints: {
+        enableSecretWaypoints: true,
+        enableAotvWaypoints: true,
+        enablePearlWaypoints: false,
+        enableSuperboomWaypoints: true,
+        enableStonkWaypoints: false,
+        enableEntranceWaypoints: true,
+        enablePrinceWaypoints: false,
+        enableDefaultWaypoints: true,
+      },
+    },
+  }) });
+  assert.deepEqual(on.config.dungeon_waypoints, {
+    enabled: true,
+    shown_types: ["Secret", "Etherwarp", "Move", "Look", "Block", "None", "AOTV", "Superboom", "Entrance", "Normal"],
+  });
+  assert.deepEqual(on.problems, []);
+  assert.deepEqual(on.unmapped, []);
+
+  const secretOff = convertWith(skyblocker, { [MAIN]: main({
+    dungeons: {
+      secretWaypoints: {
+        enableSecretWaypoints: false,
+        enableAotvWaypoints: true,
+        enablePearlWaypoints: true,
+        enableSuperboomWaypoints: false,
+        enableStonkWaypoints: true,
+        enableEntranceWaypoints: false,
+        enablePrinceWaypoints: true,
+        enableDefaultWaypoints: false,
+      },
+    },
+  }) });
+  assert.deepEqual(secretOff.config.dungeon_waypoints, {
+    shown_types: ["Secret", "Etherwarp", "Move", "Look", "Block", "None", "AOTV", "Pearl", "Stonk", "Prince"],
+  });
+  assert.deepEqual(secretOff.problems, []);
+
+  const allOff = convertWith(skyblocker, { [MAIN]: main({
+    dungeons: {
+      secretWaypoints: {
+        enableSecretWaypoints: true,
+        enableAotvWaypoints: false,
+        enableDefaultWaypoints: false,
+      },
+    },
+  }) });
+  assert.deepEqual(allOff.config.dungeon_waypoints, {
+    shown_types: ["Secret", "Etherwarp", "Move", "Look", "Block", "None"],
+  });
+});

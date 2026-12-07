@@ -36,6 +36,21 @@ const whenAllAgree = (...paths: string[]): Convert => (_, src) => {
 
 const KILL_MESSAGES = ["dungeons.mimicMessage.sendMimicMessage", "dungeons.princeMessage.sendPrinceMessage"];
 const FANCY_AUCTION_HOUSE = "uiAndVisuals.fancyAuctionHouse.enabled";
+const SECRET_WAYPOINTS = "dungeons.secretWaypoints.enableSecretWaypoints";
+const ALWAYS_SHOWN_WAYPOINT_TYPES = ["Secret", "Etherwarp", "Move", "Look", "Block", "None"];
+const CUSTOM_WAYPOINT_TYPES: [path: string, option: string][] = [
+  ["dungeons.secretWaypoints.enableAotvWaypoints", "AOTV"],
+  ["dungeons.secretWaypoints.enablePearlWaypoints", "Pearl"],
+  ["dungeons.secretWaypoints.enableSuperboomWaypoints", "Superboom"],
+  ["dungeons.secretWaypoints.enableStonkWaypoints", "Stonk"],
+  ["dungeons.secretWaypoints.enableEntranceWaypoints", "Entrance"],
+  ["dungeons.secretWaypoints.enablePrinceWaypoints", "Prince"],
+  ["dungeons.secretWaypoints.enableDefaultWaypoints", "Normal"],
+];
+const shownWaypointTypes: Convert = (_, src) => [
+  ...ALWAYS_SHOWN_WAYPOINT_TYPES,
+  ...CUSTOM_WAYPOINT_TYPES.filter(([p]) => src.has(p) && src.get(p) === true).map(([, o]) => o),
+];
 const eventReminder = (event: string) => `eventNotifications.events.${event}.enabled`;
 const DARK_AUCTION_REMINDER = eventReminder("Dark Auction");
 const OTHER_EVENT_REMINDERS: [path: string, option: string][] = [
@@ -427,6 +442,10 @@ const rules: Rule[] = [
   r("dungeons.secretWaypoints.waypointType", "secret_waypoints.filled", as.map({
     WAYPOINT: true, HIGHLIGHT: true, OUTLINED_WAYPOINT: true, OUTLINED_HIGHLIGHT: true, OUTLINE: false,
   })),
+  ...CUSTOM_WAYPOINT_TYPES.flatMap(([from]) => [
+    r(from, "dungeon_waypoints", as.ifTrue(true), [SECRET_WAYPOINTS]),
+    r(from, "dungeon_waypoints.shown_types", shownWaypointTypes),
+  ]),
 
   r("dungeons.rareRoomAlert.enabled", "room_info"),
   r("dungeons.rareRoomAlert.enabled", "room_info.rare_room_alert"),
